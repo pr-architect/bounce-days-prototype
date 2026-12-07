@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bounce Days: Flows &amp; States</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{--red:#D42B30;--h:#1A1A1A;--b:#4A4A4A;--s:#8A8A8A;--line:#E8E4DF;--bg:#F6F4F1;--tint:#FDECEC}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Hanken Grotesk',system-ui,sans-serif;color:var(--h);background:var(--bg);line-height:1.2;height:100vh;display:flex;flex-direction:column}
+  header{display:flex;align-items:center;gap:16px;padding:14px 24px;background:#fff;border-bottom:1px solid var(--line)}
+  header h1{font-size:18px;font-weight:700}
+  header h1 span{color:var(--red)}
+  header .meta{margin-left:auto;font-size:13px;color:var(--s)}
+  header .menu{display:none;border:1px solid var(--line);background:#fff;border-radius:10px;padding:6px 10px;font:inherit;font-size:14px}
+  main{flex:1;display:grid;grid-template-columns:280px 1fr 320px;min-height:0}
+
+  /* left nav */
+  nav{background:#fff;border-right:1px solid var(--line);overflow-y:auto;padding:12px 0 24px}
+  .search{margin:4px 16px 12px;width:calc(100% - 32px);padding:9px 12px;border:1px solid var(--line);border-radius:10px;font:inherit;font-size:14px}
+  .sec{margin-top:6px}
+  .sec>button{display:flex;align-items:center;width:100%;padding:10px 16px;background:none;border:0;font:inherit;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--s);cursor:pointer;text-align:left}
+  .sec>button .c{margin-left:auto;font-weight:500;letter-spacing:0}
+  .sec>button .ar{margin-left:8px;transition:transform .15s}
+  .sec.closed>button .ar{transform:rotate(-90deg)}
+  .sec.closed .items{display:none}
+  .grp{padding:8px 16px 4px 16px;font-size:14px;font-weight:600;color:var(--h)}
+  .item{display:flex;gap:10px;align-items:baseline;width:100%;padding:7px 16px;background:none;border:0;font:inherit;font-size:14px;color:var(--b);cursor:pointer;text-align:left}
+  .item.sub{padding-left:28px}
+  .item .id{flex:none;width:52px;font-size:12px;font-weight:600;color:var(--s);font-variant-numeric:tabular-nums}
+  .item:hover{background:var(--bg)}
+  .item.on{background:var(--tint);color:var(--red);font-weight:600}
+  .item.on .id{color:var(--red)}
+
+  /* centre */
+  .stage{overflow-y:auto;display:flex;flex-direction:column;align-items:center;padding:24px}
+  .crumb{font-size:13px;color:var(--s);margin-bottom:14px;align-self:stretch;text-align:center}
+  .crumb b{color:var(--h);font-weight:600}
+  .phone{width:360px;height:740px;flex:none;border-radius:36px;background:#fff;border:10px solid #1A1A1A;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;padding:24px}
+  .phone .pid{font-size:14px;font-weight:700;color:var(--red);background:var(--tint);padding:4px 10px;border-radius:8px}
+  .phone .pname{font-size:20px;font-weight:700}
+  .phone .ph{font-size:14px;color:var(--s)}
+  .pager{display:flex;gap:10px;margin-top:16px}
+  .pager button{border:1px solid var(--line);background:#fff;border-radius:12px;padding:9px 14px;font:inherit;font-size:14px;color:var(--h);cursor:pointer}
+  .pager button:disabled{opacity:.4;cursor:default}
+
+  /* right notes */
+  aside{background:#fff;border-left:1px solid var(--line);overflow-y:auto;padding:20px}
+  aside .aid{font-size:13px;font-weight:700;color:var(--red)}
+  aside h2{font-size:20px;font-weight:700;margin-top:6px}
+  aside .sect{font-size:13px;color:var(--s);margin-top:4px}
+  .note{margin-top:20px}
+  .note h3{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--s)}
+  .note p{font-size:14px;color:var(--b);margin-top:6px;line-height:1.4}
+  .note .tbd{color:var(--s);font-style:italic}
+  .copy{margin-top:24px;width:100%;height:44px;border-radius:12px;border:0;background:var(--red);color:#fff;font:inherit;font-size:15px;font-weight:600;cursor:pointer}
+  .copied{font-size:13px;color:var(--s);text-align:center;margin-top:8px;min-height:16px}
+
+  @media (max-width:1100px){ main{grid-template-columns:260px 1fr} aside{grid-column:1/-1;border-left:0;border-top:1px solid var(--line)} main{overflow-y:auto} }
+  @media (max-width:720px){
+    header .menu{display:block}
+    main{grid-template-columns:1fr}
+    nav{display:none;position:fixed;top:57px;left:0;right:0;bottom:0;z-index:5}
+    nav.open{display:block}
+    .phone{width:300px;height:620px}
+  }
+</style>
+</head>
+<body>
+<header>
+  <button class="menu" id="menu">☰ Flows</button>
+  <h1><span>Bounce Days</span>: Flows &amp; States</h1>
+  <div class="meta">Structure only: screens not added yet</div>
+</header>
+<main>
+  <nav id="nav"><input class="search" id="q" placeholder="Search ID or name"></nav>
+  <section class="stage">
+    <div class="crumb" id="crumb"></div>
+    <div class="phone" id="phone"></div>
+    <div class="pager"><button id="prev">← Previous</button><button id="next">Next →</button></div>
+  </section>
+  <aside id="notes"></aside>
+</main>
+
+<script>
+/* ===== The whole structure lives in this list. Add a row to add a scenario. IDs never change once shared. ===== */
+const STEPS = (p) => [
+  [p+'-01','Entry points'],
+  [p+'-02','Step 1'],
+  [p+'-03','Step 2'],
+  [p+'-04','Success'],
+  [p+'-E1','Edge: not eligible'],
+  [p+'-E2','Edge: already used'],
+  [p+'-E3','Edge: payment failed'],
+  [p+'-E4','Edge: cancelled midway'],
+];
+const SECTIONS = [
+  {key:'A', name:'Home states', items:[
+    ['H-01','Plan active (normal)'],
+    ['H-02','Milestone day: benefit unlocked'],
+    ['H-03','Plan ends today: rescue benefit offered'],
+    ['H-04','Plan expired'],
+    ['H-05','On hold'],
+    ['H-06','Pay later: amount due / overdue'],
+    ['H-07','EMI week: instalment due / overdue'],
+    ['H-08','Free day available / in use'],
+    ['H-09','Return requested (bike reserved)'],
+    ['H-10','New rider (Day 1)'],
+    ['H-11','Welcome back rider'],
+  ]},
+  {key:'B', name:'Benefit flows', groups:[
+    ['F1','Hold EV'],
+    ['F2','Pay later'],
+    ['F3','EMI week'],
+    ['F4','Free day'],
+    ['F5','Goodies'],
+    ['F6','2 hrs unlock'],
+    ['F7','Pre-booking / Return'],
+  ].map(([id,n])=>({id,name:n,items:STEPS(id)}))},
+  {key:'C', name:'Events', items:[
+    ['E-01','Milestone reached'],
+    ['E-02','Plan-end sheet'],
+    ['E-03','Notifications'],
+    ['E-04','Bounce Days journey screen'],
+  ]},
+  {key:'D', name:'Components', items:[
+    ['C-01','Benefit card'],
+    ['C-02','Bounce Days counter'],
+    ['C-03','Bottom sheets'],
+    ['C-04','Banners'],
+  ]},
+];
+
+/* flatten */
+const ALL = [];
+SECTIONS.forEach(s=>{
+  (s.items||[]).forEach(([id,n])=>ALL.push({id,name:n,sec:s.name}));
+  (s.groups||[]).forEach(g=>g.items.forEach(([id,n])=>ALL.push({id,name:n,sec:s.name,grp:g.id+' '+g.name})));
+});
+
+const nav = document.getElementById('nav');
+function count(s){return (s.items||[]).length + (s.groups||[]).reduce((a,g)=>a+g.items.length,0)}
+function btn(id,n,sub){return `<button class="item${sub?' sub':''}" data-id="${id}"><span class="id">${id}</span><span>${n}</span></button>`}
+nav.insertAdjacentHTML('beforeend', SECTIONS.map(s=>`
+  <div class="sec" data-sec="${s.key}">
+    <button class="sh">${s.key}. ${s.name}<span class="c">${count(s)}</span><span class="ar">▾</span></button>
+    <div class="items">
+      ${(s.items||[]).map(([id,n])=>btn(id,n)).join('')}
+      ${(s.groups||[]).map(g=>`<div class="grp">${g.id} ${g.name}</div>${g.items.map(([id,n])=>btn(id,n,true)).join('')}`).join('')}
+    </div>
+  </div>`).join(''));
+
+nav.addEventListener('click',e=>{
+  const sh=e.target.closest('.sh'); if(sh){sh.parentElement.classList.toggle('closed');return}
+  const it=e.target.closest('.item'); if(it){go(it.dataset.id); nav.classList.remove('open')}
+});
+document.getElementById('menu').onclick=()=>nav.classList.toggle('open');
+document.getElementById('q').addEventListener('input',e=>{
+  const q=e.target.value.toLowerCase();
+  nav.querySelectorAll('.item').forEach(b=>b.style.display=b.textContent.toLowerCase().includes(q)?'':'none');
+  nav.querySelectorAll('.grp').forEach(g=>g.style.display=q?'none':'');
+});
+
+function go(id,push=true){
+  const i=ALL.findIndex(x=>x.id===id); const x=ALL[i<0?0:i];
+  nav.querySelectorAll('.item').forEach(b=>b.classList.toggle('on',b.dataset.id===x.id));
+  document.getElementById('crumb').innerHTML=`${x.sec}${x.grp?' / '+x.grp:''} / <b>${x.name}</b>`;
+  document.getElementById('phone').innerHTML=`<div class="pid">${x.id}</div><div class="pname">${x.name}</div><div class="ph">Screen goes here</div>`;
+  const tbd='<span class="tbd">To be added</span>';
+  document.getElementById('notes').innerHTML=`
+    <div class="aid">${x.id}</div><h2>${x.name}</h2><div class="sect">${x.sec}${x.grp?' / '+x.grp:''}</div>
+    <div class="note"><h3>Shows when</h3><p>${tbd}</p></div>
+    <div class="note"><h3>Data needed</h3><p>${tbd}</p></div>
+    <div class="note"><h3>Comes from</h3><p>${tbd}</p></div>
+    <div class="note"><h3>Goes to</h3><p>${tbd}</p></div>
+    <div class="note"><h3>Notes for dev</h3><p>${tbd}</p></div>
+    <button class="copy" id="copy">Copy link to ${x.id}</button><div class="copied" id="copied"></div>`;
+  document.getElementById('copy').onclick=()=>{navigator.clipboard.writeText(location.origin+location.pathname+'?s='+x.id);document.getElementById('copied').textContent='Link copied'};
+  document.getElementById('prev').disabled=i<=0; document.getElementById('next').disabled=i>=ALL.length-1;
+  document.getElementById('prev').onclick=()=>go(ALL[Math.max(0,i-1)].id);
+  document.getElementById('next').onclick=()=>go(ALL[Math.min(ALL.length-1,i+1)].id);
+  if(push) history.replaceState(null,'','?s='+x.id);
+  nav.querySelector('.item.on')?.scrollIntoView({block:'nearest'});
+}
+go(new URLSearchParams(location.search).get('s')||'H-01',false);
+</script>
+</body>
+</html>
