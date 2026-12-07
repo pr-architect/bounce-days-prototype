@@ -494,6 +494,43 @@
   .homelink{display:block;margin:22px auto 8px;font-size:14px;font-weight:500;color:var(--b);text-decoration:underline}
   .cta.grey{background:#ECEAE7;color:#5E5E5E;margin-top:10px}
 
+  /* Bounce Tasks card on home */
+  .bt{margin-top:14px;background:#fff;border-radius:22px;padding:16px;box-shadow:0 1px 4px rgba(0,0,0,.05)}
+  .bt .top{display:flex;align-items:center;gap:12px;width:100%;text-align:left}
+  .bt .bdi svg{width:24px;height:24px}
+  .bt .num{display:block;font-size:20px;font-weight:700;color:var(--h);line-height:1.2}
+  .bt .tag{display:block;font-size:14px;color:var(--b);margin-top:6px;line-height:1.2}
+  .bt .all{width:32px;height:32px;border-radius:50%;background:#F3F1EE;display:grid;place-items:center;color:var(--h);font-weight:700;font-size:16px;flex:none;margin-left:auto}
+  .bt .live{display:flex;align-items:center;gap:8px;margin-top:16px;font-size:14px;color:var(--green)}
+  .bt .live b{font-weight:600}
+  .bt .live i{width:8px;height:8px;border-radius:50%;background:#2FA35A;animation:livepulse 1.6s ease-out infinite}
+  @keyframes livepulse{0%{box-shadow:0 0 0 0 rgba(47,163,90,.45)}100%{box-shadow:0 0 0 7px rgba(47,163,90,0)}}
+  .orow{display:flex;align-items:center;gap:12px;margin-top:10px;padding:10px 12px;border:1px solid #EEEAE5;border-radius:14px}
+  .orow.new{animation:xin .5s ease-out}
+  .orow i{width:36px;height:36px;border-radius:10px;background:#F3F1EE;display:grid;place-items:center;font-style:normal;font-weight:700;font-size:15px;color:var(--h);flex:none}
+  .orow .on{flex:1;min-width:0;font-size:15px;color:var(--h);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .orow .on small{display:block;font-size:13px;color:var(--s);margin-top:3px}
+  .orow b{font-size:18px;font-weight:700;color:var(--h)}
+  .bt .earn{display:flex;align-items:center;margin-top:12px;border:1px solid #EEEAE5;border-radius:12px;padding:6px 2px}
+  .bt .earn div{flex:1;text-align:center;padding:0 2px}
+  .bt .earn .pl{flex:none;font-size:15px;font-weight:600;color:var(--s)}
+  .bt .earn b{display:block;font-size:13px;font-weight:600;color:var(--h)}
+  .bt .earn small{display:block;font-size:11.5px;color:var(--s);margin-top:1px}
+  .bt .top{align-items:flex-start}
+  .bt .earnln{display:block;font-size:13px;color:var(--s);margin-top:6px;line-height:1.3}
+  .bt .earnln.d{text-align:center;margin-top:14px}
+  .bt{position:relative}
+  .bt .emore{position:absolute;top:0;right:22px;background:var(--green);color:#fff;font-size:12px;font-weight:600;padding:4px 10px 5px;border-radius:0}
+  .bt .howlnk{display:block;margin-top:12px;font-size:14px;font-weight:500;color:var(--red)}
+  .sheet2.tsheet{top:auto !important;max-height:80%}
+  .tsteps{margin:14px 16px 0;background:#fff;border-radius:16px;padding:4px 14px}
+  .tstep{display:flex;gap:12px;padding:12px 0;align-items:flex-start}
+  .tstep+.tstep{border-top:1px solid #EEEAE5}
+  .tstep .n{width:26px;height:26px;border-radius:50%;background:#FDECEC;color:var(--red);font-weight:700;font-size:14px;display:grid;place-items:center;flex:none}
+  .tstep b{display:block;font-size:16px;font-weight:600;color:var(--h)}
+  .tstep small{display:block;font-size:14px;color:var(--b);margin-top:4px;line-height:1.35}
+  .bt .go{display:block;width:100%;height:45px;margin-top:14px;border-radius:12px;background:var(--red);color:#fff;font-size:16px;font-weight:500;text-align:center}
+
   /* ===== phone test mode ===== */
   html,body{height:100%}
   body{display:block;padding:0;background:#F2F2F2;min-height:100dvh}
@@ -666,6 +703,54 @@ function optionsSheet(){
   </div>`;
 }
 
+/* ===== Bounce Tasks (home) ===== */
+const BOX = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8 12 4l8 4v8l-8 4-8-4z"/><path d="M4 8l8 4 8-4M12 12v8"/><path d="M8 6l8 4"/></svg>`;
+const ORDERS = [
+  {n:'Roti-wala Homely Meals', e:'₹30', km:'1.5 km'},
+  {n:'Fresh Basket Groceries', e:'₹45', km:'2.1 km'},
+  {n:'Chai Point', e:'₹25', km:'0.8 km'},
+  {n:'MedPlus Pharmacy', e:'₹38', km:'1.9 km'},
+];
+let LIVE = 23, OI = 0, TV = 'C';
+const orderRow = (o) => `<div class="orow"><i>${o.n[0]}</i><span class="on">${o.n}<small>Pickup ${o.km} away</small></span><b>${o.e}</b></div>`;
+function tasksSheet(){
+  if(st.sheet!=='tasks') return '';
+  const step = (n,h,p) => `<div class="tstep"><span class="n">${n}</span><div><b>${h}</b><small>${p}</small></div></div>`;
+  return `<div class="dim" data-a="closeSheet"></div><div class="sheet2 tsheet"><div class="grab"></div><button class="x" data-a="closeSheet">✕</button>
+    <h4>How Bounce Task works</h4>
+    <div class="tsteps">
+      ${step(1,'Pick an order','See live orders near you and pick one.')}
+      ${step(2,'Pick up and deliver','Ride to the pickup on your EV and drop the order.')}
+      ${step(3,'Get paid','Earnings on every order + incentives on your daily targets + wallet credits instantly.')}
+    </div>
+    <div style="padding:0 20px"><button class="go" style="margin-top:16px;width:100%;height:45px;border-radius:12px;background:var(--red);color:#fff;font-size:16px;font-weight:500;text-align:center">See orders near you ›</button></div>
+  </div>`;
+}
+function tasksCard(){
+  const live = `<div class="live"><i></i><b><span id="liveN">${LIVE}</span> orders live near you</b></div>
+    <div id="orow">${orderRow(ORDERS[OI])}</div>`;
+  return `<div class="bt">
+    <div class="top"><span class="bdi">${BOX}</span><span style="flex:1"><span class="num">Bounce Task</span><span class="tag">${TV==='C' ? 'Earnings + Incentives + Wallet credits' : 'Deliver and Earn with Bounce'}</span></span></div><span class="emore">${TV==='C' ? 'Deliver &amp; Earn' : 'Earn More'}</span>
+    ${(TV==='C'||TV==='D') ? `${live}` : TV==='B' ? `<div class="earn"><div><b>Earnings</b><small>every order</small></div><span class="pl">+</span><div><b>Incentives</b><small>daily targets</small></div><span class="pl">+</span><div><b>Wallet credits</b><small>instantly</small></div></div>
+    <div class="live"><i></i><b><span id="liveN">${LIVE}</span> orders live near you</b></div>
+    <div id="orow">${orderRow(ORDERS[OI])}</div>` : `    <div class="live"><i></i><b><span id="liveN">${LIVE}</span> orders live near you</b></div>
+    <div id="orow">${orderRow(ORDERS[OI])}</div>
+    <div class="earn"><div><b>Earnings</b><small>every order</small></div><span class="pl">+</span><div><b>Incentives</b><small>daily targets</small></div><span class="pl">+</span><div><b>Wallet credits</b><small>instantly</small></div></div>`}
+    ${TV==='D' ? `<div class="earnln d">Earnings on every order + incentives + instant wallet credits</div>` : ''}
+    <button class="go">See orders near you ›</button>
+    <button class="howlnk" data-a="taskHow">How it works ›</button>
+  </div>`;
+}
+// keep the card feeling live: a new order shows every few seconds and the count moves a little
+setInterval(()=>{
+  const box = document.getElementById('orow'); if(!box) return;
+  OI = (OI+1) % ORDERS.length;
+  LIVE = Math.max(19, Math.min(27, LIVE + [1,1,-1,2,-1][Math.floor(Math.random()*5)]));
+  box.innerHTML = orderRow(ORDERS[OI]);
+  box.firstElementChild.classList.add('new');
+  document.getElementById('liveN').textContent = LIVE;
+}, 4500);
+
 function home(){
   return `<div class="hdr"><div class="coin"><img class="ci" src="${IMG.coin}" alt="">180 ›</div><div class="sp"></div><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6.5" width="18" height="13.5" rx="2.6"/><path d="M7.2 6.5V4.6M16.8 6.5V4.6"/><path d="M12.9 9.6 10.4 13.4h3.2l-2.5 3.8"/></svg></div><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4.6 13.2v-1.4a7.4 7.4 0 0 1 14.8 0v1.4"/><rect x="3.4" y="12.6" width="3.8" height="5.8" rx="1.6"/><rect x="16.8" y="12.6" width="3.8" height="5.8" rx="1.6"/><path d="M18.7 18.6c0 1.6-1.9 2.6-5.2 2.6"/></svg></div></div>
   <div class="banner img"><img src="${IMG.banner}" alt=""></div><div class="dots"><i></i><i class="on"></i></div>
@@ -678,6 +763,7 @@ function home(){
     ${HV==='A' ? `<button class="eA" data-a="openBen">${bdIcon()}<span style="flex:1"><b>${DAYS} Bounce Days</b><small>Hold, free extension, pay later and more unlocked for you</small></span><span class="stack"><span class="c-red">🔑</span><span class="c-gold">🎉</span><span class="c-green">💳</span></span><span style="color:#c4c4c4;font-weight:700">›</span></button>` : ''}
   </div>
   ${homeEntry()}
+  ${tasksCard()}
   <img class="promo" src="${IMG.promo}" alt="Refer friends and earn Rs. 300">`;
 }
 
@@ -809,7 +895,7 @@ function endBar(){
 function render(keepScroll){
   const scr = document.getElementById('scr'), y = scr.scrollTop;
   let html='', over='';
-  if(st.screen==='home'){ html = HS==='expired' ? homeExpired() : home(); over = nav() + (HS==='expired' ? optionsSheet() : ''); }
+  if(st.screen==='home'){ html = HS==='expired' ? homeExpired() : home(); over = nav() + (HS==='expired' ? optionsSheet() : tasksSheet()); }
   if(st.screen==='ben'){ html = benefits(); over = nav() + popup(); }
   if(st.screen==='detail'){ html = detail(); over = ctabar(); }
   if(st.screen==='end'){ html = endScreen(); over = endBar(); }
@@ -854,6 +940,7 @@ document.getElementById('phone').addEventListener('click', e=>{
     case 'endBack': if(st.end.hist && st.end.hist.length){ st.end.step = st.end.hist.pop(); render(); } else { st = {screen:'home', pop:null}; render(); } break;
     case 'toast': toast(v); break;
     case 'sheet': st.sheet='opts'; render(true); break;
+    case 'taskHow': st.sheet='tasks'; render(true); break;
     case 'closeSheet': st.sheet=null; render(true); break;
     case 'how': { const h=document.getElementById('how'), box=document.getElementById('howBox'); h.scrollIntoView({behavior:'smooth',block:'start'}); box.classList.remove('flash'); void box.offsetWidth; box.classList.add('flash'); break; }
   }
